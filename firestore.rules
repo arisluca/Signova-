@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'schemaVersion',
+          'displayName',
+          'dailyGoalMinutes',
+          'activeLanguageId',
+          'onboardingComplete',
+          'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'schemaVersion',
+          'displayName',
+          'avatarColor',
+          'motivation',
+          'experienceLevel',
+          'dailyGoalMinutes',
+          'activeLanguageId',
+          'onboardingComplete',
+          'accessibility',
+          'notifications',
+          'privacy',
+          'joinedGroupIds',
+          'kudoedPostIds',
+          'createdAt',
+          'updatedAt',
+          'serverUpdatedAt'
+        ])
+        && data.uid == userId
+        && data.schemaVersion == 1
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && data.dailyGoalMinutes in [5, 10, 15, 20]
+        && data.activeLanguageId in ['asl', 'bsl', 'isl', 'auslan']
+        && data.onboardingComplete is bool
+        && data.serverUpdatedAt == request.time
+        && (!('avatarColor' in data) || (data.avatarColor is string && data.avatarColor.size() <= 16))
+        && (!('motivation' in data) || data.motivation == null || (data.motivation is string && data.motivation.size() <= 40))
+        && (!('experienceLevel' in data) || data.experienceLevel == null || (data.experienceLevel is string && data.experienceLevel.size() <= 30))
+        && (!('accessibility' in data) || data.accessibility is map)
+        && (!('notifications' in data) || data.notifications is map)
+        && (!('privacy' in data) || data.privacy is map)
+        && (!('joinedGroupIds' in data) || (data.joinedGroupIds is list && data.joinedGroupIds.size() <= 20 && (data.joinedGroupIds.size() == 0 || data.joinedGroupIds[0] is string)))
+        && (!('kudoedPostIds' in data) || (data.kudoedPostIds is list && data.kudoedPostIds.size() <= 100 && (data.kudoedPostIds.size() == 0 || data.kudoedPostIds[0] is string)))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
+    }
+
+    function isValidPrivateAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'serverUpdatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'serverUpdatedAt'])
+        && data.uid == userId
+        && data.serverUpdatedAt == request.time
+        && (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 254));
+    }
+
+    function isValidProgressSummary(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'totalXp',
+          'currentStreak',
+          'longestStreak',
+          'completedLessonIds',
+          'unlockedBadgeIds',
+          'serverUpdatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'totalXp',
+          'currentStreak',
+          'longestStreak',
+          'lastPracticeDate',
+          'streakFreezes',
+          'hearts',
+          'maxHearts',
+          'todayDate',
+          'todayMinutes',
+          'todayXp',
+          'totalMinutes',
+          'totalAnswers',
+          'correctAnswers',
+          'completedLessonIds',
+          'unlockedBadgeIds',
+          'weeklyActivity',
+          'selfCheckSessions',
+          'lessonHistory',
+          'dailyChallengeCompletedDate',
+          'weeklyLessonsCompleted',
+          'weeklyChallengeWeekKey',
+          'migratedFromGuestAt',
+          'serverUpdatedAt'
+        ])
+        && data.uid == userId
+        && data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 1000000
+        && data.currentStreak is number && data.currentStreak >= 0 && data.currentStreak <= 10000
+        && data.longestStreak is number && data.longestStreak >= 0 && data.longestStreak <= 10000
+        && data.completedLessonIds is list && data.completedLessonIds.size() <= 100
+        && (data.completedLessonIds.size() == 0 || data.completedLessonIds[0] is string)
+        && data.unlockedBadgeIds is list && data.unlockedBadgeIds.size() <= 50
+        && (data.unlockedBadgeIds.size() == 0 || data.unlockedBadgeIds[0] is string)
+        && (!('weeklyActivity' in data) || (data.weeklyActivity is list && data.weeklyActivity.size() <= 14 && (data.weeklyActivity.size() == 0 || data.weeklyActivity[0] is map)))
+        && (!('selfCheckSessions' in data) || (data.selfCheckSessions is list && data.selfCheckSessions.size() <= 50 && (data.selfCheckSessions.size() == 0 || data.selfCheckSessions[0] is map)))
+        && (!('lessonHistory' in data) || (data.lessonHistory is list && data.lessonHistory.size() <= 50 && (data.lessonHistory.size() == 0 || data.lessonHistory[0] is map)))
+        && (!('lastPracticeDate' in data) || data.lastPracticeDate == null || (data.lastPracticeDate is string && data.lastPracticeDate.size() <= 16))
+        && (!('todayDate' in data) || (data.todayDate is string && data.todayDate.size() <= 16))
+        && (!('dailyChallengeCompletedDate' in data) || data.dailyChallengeCompletedDate == null || (data.dailyChallengeCompletedDate is string && data.dailyChallengeCompletedDate.size() <= 16))
+        && (!('weeklyChallengeWeekKey' in data) || (data.weeklyChallengeWeekKey is string && data.weeklyChallengeWeekKey.size() <= 16))
+        && (!('migratedFromGuestAt' in data) || data.migratedFromGuestAt == null || (data.migratedFromGuestAt is string && data.migratedFromGuestAt.size() <= 40))
+        && data.serverUpdatedAt == request.time;
+    }
+
+    function isValidSignMastery(data, userId, signId) {
+      return data.keys().hasAll([
+          'uid',
+          'signId',
+          'repetitions',
+          'easeFactor',
+          'intervalDays',
+          'nextReviewAt',
+          'correctCount',
+          'attemptCount',
+          'lastPracticedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'signId',
+          'repetitions',
+          'easeFactor',
+          'intervalDays',
+          'nextReviewAt',
+          'correctCount',
+          'attemptCount',
+          'lastPracticedAt'
+        ])
+        && data.uid == userId
+        && data.signId == signId
+        && data.repetitions is number && data.repetitions >= 0
+        && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 4.0
+        && data.intervalDays is number && data.intervalDays >= 0
+        && data.nextReviewAt is number
+        && data.correctCount is number && data.correctCount >= 0
+        && data.attemptCount is number && data.attemptCount >= 0
+        && data.lastPracticedAt is number;
+    }
+
+    function isValidLeaderboard(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'level', 'weeklyXp', 'serverUpdatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'level', 'weeklyXp', 'serverUpdatedAt'])
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.level is number && data.level >= 1 && data.level <= 500
+        && data.weeklyXp is number && data.weeklyXp >= 0 && data.weeklyXp <= 100000
+        && data.serverUpdatedAt == request.time;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll(['authorId', 'authorName', 'authorRole', 'message', 'kudosCount', 'createdAt'])
+        && data.keys().hasOnly(['authorId', 'authorName', 'authorRole', 'message', 'milestoneTag', 'kudosCount', 'createdAt', 'serverUpdatedAt'])
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40
+        && data.authorRole is string && data.authorRole.size() >= 1 && data.authorRole.size() <= 60
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 280
+        && (!('milestoneTag' in data) || data.milestoneTag == null || (data.milestoneTag is string && data.milestoneTag.size() <= 60))
+        && data.kudosCount is number && data.kudosCount >= 0 && data.kudosCount <= 100000;
+    }
+
+    // User Profile (strictly owner-scoped, no PII)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid;
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Strictly isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isOwner(userId) && isValidId(userId) && docId == 'account';
+        allow create: if isOwner(userId) && isValidId(userId) && docId == 'account' && isValidPrivateAccount(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(userId) && docId == 'account' && isValidPrivateAccount(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && docId == 'account';
+      }
+
+      // Progress summary subcollection
+      match /progress/{docId} {
+        allow get: if isOwner(userId) && isValidId(userId) && docId == 'summary';
+        allow create: if isOwner(userId) && isValidId(userId) && docId == 'summary' && isValidProgressSummary(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(userId) && docId == 'summary' && isValidProgressSummary(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && docId == 'summary';
+      }
+
+      // Per-sign SM-2 mastery subcollection
+      match /signMastery/{signId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(signId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(signId) && isValidSignMastery(incoming(), userId, signId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(signId) && isValidSignMastery(incoming(), userId, signId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(signId);
+      }
+    }
+
+    // Opt-in public leaderboard (no PII)
+    match /leaderboard/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidId(userId) && isValidLeaderboard(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidLeaderboard(incoming(), userId) && incoming().uid == existing().uid;
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Modular Community Posts & Atomic Kudos
+    match /communityPosts/{postId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().kudosCount == 0
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && (
+          (
+            existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'milestoneTag', 'serverUpdatedAt'])
+            && incoming().authorId == existing().authorId
+            && incoming().kudosCount == existing().kudosCount
+            && incoming().createdAt == existing().createdAt
+            && incoming().serverUpdatedAt == request.time
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['kudosCount'])
+            && incoming().authorId == existing().authorId
+            && incoming().createdAt == existing().createdAt
+            && (
+              (
+                !exists(/databases/$(database)/documents/communityPosts/$(postId)/kudos/$(request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/kudos/$(request.auth.uid))
+                && incoming().kudosCount == existing().kudosCount + 1
+              )
+              || (
+                exists(/databases/$(database)/documents/communityPosts/$(postId)/kudos/$(request.auth.uid))
+                && !existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/kudos/$(request.auth.uid))
+                && incoming().kudosCount == existing().kudosCount - 1
+              )
+            )
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(postId)
+        && existing().authorId == request.auth.uid;
+
+      match /kudos/{userId} {
+        allow get: if isOwner(userId) && isValidId(postId) && isValidId(userId);
+        allow create: if isOwner(userId)
+          && isValidId(postId)
+          && isValidId(userId)
+          && incoming().keys().hasAll(['uid', 'postId', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'postId', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().postId == postId
+          && incoming().createdAt == request.time
+          && getAfter(/databases/$(database)/documents/communityPosts/$(postId)).data.kudosCount
+            == get(/databases/$(database)/documents/communityPosts/$(postId)).data.kudosCount + 1;
+        allow delete: if isOwner(userId)
+          && isValidId(postId)
+          && isValidId(userId)
+          && getAfter(/databases/$(database)/documents/communityPosts/$(postId)).data.kudosCount
+            == get(/databases/$(database)/documents/communityPosts/$(postId)).data.kudosCount - 1;
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant hc (&:where(.high-contrast, .high-contrast *));
+
+:root {
+  --signova-bg: #FAF8F4;
+  --signova-surface: #F2EDE3;
+  --signova-card: #FFFFFF;
+  --signova-border: #E5DEC9;
+  --signova-text: #181A18;
+  --signova-muted: #565B56;
+  --signova-primary: #059669;
+  --signova-primary-hover: #047857;
+  --signova-ochre: #D97706;
+  --signova-coral: #F06449;
+  --signova-text-scale: 1;
+}
+
+.dark {
+  --signova-bg: #111412;
+  --signova-surface: #1A1E1B;
+  --signova-card: #212622;
+  --signova-border: #2D352F;
+  --signova-text: #F4F2EC;
+  --signova-muted: #A7B0A8;
+  --signova-primary: #10B981;
+  --signova-primary-hover: #059669;
+  --signova-ochre: #F59E0B;
+  --signova-coral: #FB7185;
+}
+
+.high-contrast {
+  --signova-bg: #FFFFFF;
+  --signova-surface: #F3F4F6;
+  --signova-card: #FFFFFF;
+  --signova-border: #111827;
+  --signova-text: #000000;
+  --signova-muted: #1F2937;
+  --signova-primary: #047857;
+  --signova-primary-hover: #065F46;
+  --signova-ochre: #B45309;
+  --signova-coral: #C81E1E;
+}
+
+.dark.high-contrast {
+  --signova-bg: #000000;
+  --signova-surface: #0F1110;
+  --signova-card: #121513;
+  --signova-border: #F4F2EC;
+  --signova-text: #FFFFFF;
+  --signova-muted: #E5E7EB;
+  --signova-primary: #34D399;
+  --signova-primary-hover: #10B981;
+  --signova-ochre: #FBBF24;
+  --signova-coral: #FDA4AF;
+}
+
+@layer base {
+  html {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-size: calc(16px * var(--signova-text-scale));
+    background-color: var(--signova-bg);
+    color: var(--signova-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 3px solid var(--signova-primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes lumi-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes lumi-celebrate {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-8px) rotate(-4deg) scale(1.04);
+  }
+  75% {
+    transform: translateY(-6px) rotate(4deg) scale(1.04);
+  }
+}
+
+@keyframes lumi-nod {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(3px) rotate(2deg);
+  }
+}
+
+@keyframes lumi-sleep {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: translateY(2px) scale(0.985);
+    opacity: 1;
+  }
+}
+
+@keyframes motion-cue-pulse {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateX(4px) translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.animate-lumi-float {
+  animation: lumi-float 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-lumi-celebrate {
+  animation: lumi-celebrate 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-lumi-nod {
+  animation: lumi-nod 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-lumi-sleep {
+  animation: lumi-sleep 4s ease-in-out infinite;
+}
+
+.animate-motion-cue {
+  animation: motion-cue-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lumi-float,
+  .animate-lumi-celebrate,
+  .animate-lumi-nod,
+  .animate-lumi-sleep,
+  .animate-motion-cue {
+    animation: none !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

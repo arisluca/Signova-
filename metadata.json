@@ -1,0 +1,6 @@
+{
+  "name": "Signova",
+  "description": "Learn to Sign. Connect Beyond Words. An inclusive, interactive American Sign Language learning platform.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

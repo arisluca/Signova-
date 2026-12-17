@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe learner profile preferences, accessibility, notification settings, and community selections.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schemaVersion": { "type": "number" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarColor": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "motivation": { "type": "string", "maxLength": 40 },
+        "experienceLevel": { "type": "string", "maxLength": 30 },
+        "dailyGoalMinutes": { "type": "number" },
+        "activeLanguageId": { "type": "string", "enum": ["asl", "bsl", "isl", "auslan"] },
+        "onboardingComplete": { "type": "boolean" },
+        "accessibility": { "type": "object" },
+        "notifications": { "type": "object" },
+        "privacy": { "type": "object" },
+        "joinedGroupIds": { "type": "array" },
+        "kudoedPostIds": { "type": "array" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schemaVersion", "displayName", "dailyGoalMinutes", "activeLanguageId", "onboardingComplete", "serverUpdatedAt"]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Strictly isolated PII document storing learner email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "serverUpdatedAt"]
+    },
+    "UserProgressSummary": {
+      "title": "UserProgressSummary",
+      "description": "Learner XP, streaks, completed lessons, badges, and weekly activity log.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "totalXp": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "longestStreak": { "type": "number" },
+        "lastPracticeDate": { "type": "string", "maxLength": 16 },
+        "streakFreezes": { "type": "number" },
+        "hearts": { "type": "number" },
+        "maxHearts": { "type": "number" },
+        "todayDate": { "type": "string", "maxLength": 16 },
+        "todayMinutes": { "type": "number" },
+        "todayXp": { "type": "number" },
+        "totalMinutes": { "type": "number" },
+        "totalAnswers": { "type": "number" },
+        "correctAnswers": { "type": "number" },
+        "completedLessonIds": { "type": "array" },
+        "unlockedBadgeIds": { "type": "array" },
+        "weeklyActivity": { "type": "array" },
+        "selfCheckSessions": { "type": "array" },
+        "lessonHistory": { "type": "array" },
+        "dailyChallengeCompletedDate": { "type": "string", "maxLength": 16 },
+        "weeklyLessonsCompleted": { "type": "number" },
+        "weeklyChallengeWeekKey": { "type": "string", "maxLength": 16 },
+        "migratedFromGuestAt": { "type": "string", "maxLength": 40 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "totalXp", "currentStreak", "longestStreak", "completedLessonIds", "unlockedBadgeIds", "serverUpdatedAt"]
+    },
+    "SignMastery": {
+      "title": "SignMastery",
+      "description": "SM-2 spaced repetition state for an individual ASL sign.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "signId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "repetitions": { "type": "number" },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "number" },
+        "nextReviewAt": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "attemptCount": { "type": "number" },
+        "lastPracticedAt": { "type": "number" }
+      },
+      "required": ["uid", "signId", "repetitions", "easeFactor", "intervalDays", "nextReviewAt", "correctCount", "attemptCount", "lastPracticedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Strictly opt-in public weekly XP leaderboard summary without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "level": { "type": "number" },
+        "weeklyXp": { "type": "number" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "level", "weeklyXp", "serverUpdatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Authenticated learner milestone or encouragement post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorRole": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 280 },
+        "milestoneTag": { "type": "string", "maxLength": 60 },
+        "kudosCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "message", "kudosCount", "createdAt"]
+    },
+    "CommunityKudo": {
+      "title": "CommunityKudo",
+      "description": "Atomic encouragement kudo record linked to a community post.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "postId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped learner profile preferences and accessibility settings."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Strictly isolated PII document for the owner's email."
+    },
+    "/users/{userId}/progress/{docId}": {
+      "schema": { "$ref": "#/entities/UserProgressSummary" },
+      "description": "Owner-scoped XP, streak, badges, and completed lesson summary."
+    },
+    "/users/{userId}/signMastery/{signId}": {
+      "schema": { "$ref": "#/entities/SignMastery" },
+      "description": "Owner-scoped spaced repetition scheduling records per ASL sign."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in public leaderboard summary (no PII)."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Authenticated learner milestone posts and community encouragement."
+    },
+    "/communityPosts/{postId}/kudos/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityKudo" },
+      "description": "Atomic kudo reactions per user per post."
+    }
+  }
+}
